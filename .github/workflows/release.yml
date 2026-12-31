@@ -1,0 +1,21 @@
+name: release
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: "0.4.0"
+      ZIP: "jigglebake_lite-0.4.0.zip"
+      SHA: "02dcbbc138e051bf9d4cb69fb7cdf5391a40007d68e916eb3a8ca88fffe8bfe0"
+    steps:
+      - run: |
+          gh release download "$TAG" -p "$ZIP"
+          echo "$SHA  $ZIP" | sha256sum -c
+          gh release view "$TAG" --json name -q .name > title.txt
+          gh release view "$TAG" --json body -q .body > body.md
+          gh release delete "$TAG" --yes
+          gh release create "$TAG" "$ZIP" --verify-tag --latest --title "$(cat title.txt)" --notes-file body.md
